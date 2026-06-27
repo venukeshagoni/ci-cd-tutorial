@@ -1,58 +1,611 @@
-# Salesforce App
+# 🚀 Journey to Salesforce - Agentforce Live Demo Guide
 
-This guide helps Salesforce developers who are new to Visual Studio Code go from zero to a deployed app using Salesforce Extensions for VS Code and Salesforce CLI.
+## Build an Employee Leave Assistant using Salesforce + Agentforce
 
-## Part 1: Choosing a Development Model
+**Presenter:** Venu Keshagoni
+**Duration:** 60 Minutes
 
-There are two types of developer processes or models supported in Salesforce Extensions for VS Code and Salesforce CLI. These models are explained below. Each model offers pros and cons and is fully supported.
+---
 
-### Package Development Model
+# Agenda
 
-The package development model allows you to create self-contained applications or libraries that are deployed to your org as a single package. These packages are typically developed against source-tracked orgs called scratch orgs. This development model is geared toward a more modern type of software development process that uses org source tracking, source control, and continuous integration and deployment.
+1. Create Employee Leave Object
+2. Create Required Fields
+3. Create Flow
+4. Test Flow
+5. Create Agent Action
+6. Create Agent
+7. Add Agent Instructions
+8. Add Agent Action
+9. Configure Permissions
+10. Test Agent
+11. Demo to Audience
+12. Troubleshooting
 
-If you are starting a new project, we recommend that you consider the package development model. To start developing with this model in Visual Studio Code, see [Package Development Model with VS Code](https://forcedotcom.github.io/salesforcedx-vscode/articles/user-guide/package-development-model). For details about the model, see the [Package Development Model](https://trailhead.salesforce.com/en/content/learn/modules/sfdx_dev_model) Trailhead module.
+---
 
-If you are developing against scratch orgs, use the command `SFDX: Create Project` (VS Code) or `sfdx force:project:create` (Salesforce CLI)  to create your project. If you used another command, you might want to start over with that command.
+# 1. Create Employee Leave Object
 
-When working with source-tracked orgs, use the commands `SFDX: Push Source to Org` (VS Code) or `sfdx force:source:push` (Salesforce CLI) and `SFDX: Pull Source from Org` (VS Code) or `sfdx force:source:pull` (Salesforce CLI). Do not use the `Retrieve` and `Deploy` commands with scratch orgs.
+Navigate to
 
-### Org Development Model
-
-The org development model allows you to connect directly to a non-source-tracked org (sandbox, Developer Edition (DE) org, Trailhead Playground, or even a production org) to retrieve and deploy code directly. This model is similar to the type of development you have done in the past using tools such as Force.com IDE or MavensMate.
-
-To start developing with this model in Visual Studio Code, see [Org Development Model with VS Code](https://forcedotcom.github.io/salesforcedx-vscode/articles/user-guide/org-development-model). For details about the model, see the [Org Development Model](https://trailhead.salesforce.com/content/learn/modules/org-development-model) Trailhead module.
-
-If you are developing against non-source-tracked orgs, use the command `SFDX: Create Project with Manifest` (VS Code) or `sfdx force:project:create --manifest` (Salesforce CLI) to create your project. If you used another command, you might want to start over with this command to create a Salesforce DX project.
-
-When working with non-source-tracked orgs, use the commands `SFDX: Deploy Source to Org` (VS Code) or `sfdx force:source:deploy` (Salesforce CLI) and `SFDX: Retrieve Source from Org` (VS Code) or `sfdx force:source:retrieve` (Salesforce CLI). The `Push` and `Pull` commands work only on orgs with source tracking (scratch orgs).
-
-## The `sfdx-project.json` File
-
-The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
-
-The most important parts of this file for getting started are the `sfdcLoginUrl` and `packageDirectories` properties.
-
-The `sfdcLoginUrl` specifies the default login URL to use when authorizing an org.
-
-The `packageDirectories` filepath tells VS Code and Salesforce CLI where the metadata files for your project are stored. You need at least one package directory set in your file. The default setting is shown below. If you set the value of the `packageDirectories` property called `path` to `force-app`, by default your metadata goes in the `force-app` directory. If you want to change that directory to something like `src`, simply change the `path` value and make sure the directory you’re pointing to exists.
-
-```json
-"packageDirectories" : [
-    {
-      "path": "force-app",
-      "default": true
-    }
-]
+```
+Setup
+→ Object Manager
+→ Create
+→ Custom Object
 ```
 
-## Part 2: Working with Source
+| Property    | Value           |
+| ----------- | --------------- |
+| Label       | Employee Leave  |
+| Plural      | Employee Leaves |
+| Record Name | Leave Number    |
+| Data Type   | Auto Number     |
 
-For details about developing against scratch orgs, see the [Package Development Model](https://trailhead.salesforce.com/en/content/learn/modules/sfdx_dev_model) module on Trailhead or [Package Development Model with VS Code](https://forcedotcom.github.io/salesforcedx-vscode/articles/user-guide/package-development-model).
+Enable
 
-For details about developing against orgs that don’t have source tracking, see the [Org Development Model](https://trailhead.salesforce.com/content/learn/modules/org-development-model) module on Trailhead or [Org Development Model with VS Code](https://forcedotcom.github.io/salesforcedx-vscode/articles/user-guide/org-development-model).
+* ✅ Allow Reports
+* ✅ Allow Activities
+* ✅ Track Field History
 
-## Part 3: Deploying to Production
+Click **Save**
 
-Don’t deploy your code to production directly from Visual Studio Code. The deploy and retrieve commands do not support transactional operations, which means that a deployment can fail in a partial state. Also, the deploy and retrieve commands don’t run the tests needed for production deployments. The push and pull commands are disabled for orgs that don’t have source tracking, including production orgs.
+---
 
-Deploy your changes to production using [packaging](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_dev2gp.htm) or by [converting your source](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference_force_source.htm#cli_reference_convert) into metadata format and using the [metadata deploy command](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference_force_mdapi.htm#cli_reference_deploy).
+# 2. Create Fields
+
+Create the following fields.
+
+| Field Label   | API Name         | Type      |
+| ------------- | ---------------- | --------- |
+| Employee Name | Employee_Name__c | Text      |
+| Leave Type    | Leave_Type__c    | Picklist  |
+| Start Date    | Start_Date__c    | Date      |
+| End Date      | End_Date__c      | Date      |
+| Reason        | Reason__c        | Long Text |
+| Status        | Status__c        | Picklist  |
+
+Status Picklist
+
+* Pending
+* Approved
+* Rejected
+
+---
+
+# 3. Create Flow
+
+```
+Setup
+→ Flows
+→ New Flow
+→ Autolaunched Flow (No Trigger)
+```
+
+Flow Name
+
+```
+Create Employee Leave From Agent
+```
+
+---
+
+## Input Variables
+
+| Variable     | Type | Input |
+| ------------ | ---- | ----- |
+| EmployeeName | Text | ✅     |
+| LeaveType    | Text | ✅     |
+| StartDate    | Date | ✅     |
+| EndDate      | Date | ✅     |
+| Reason       | Text | ✅     |
+
+---
+
+## Output Variables
+
+| Variable       | Type | Output |
+| -------------- | ---- | ------ |
+| ResultMessage  | Text | ✅      |
+| CreatedLeaveId | Text | ✅      |
+
+---
+
+## Create Records Element
+
+Object
+
+```
+Employee Leave
+```
+
+Map
+
+```
+Employee_Name__c = {!EmployeeName}
+
+Leave_Type__c = {!LeaveType}
+
+Start_Date__c = {!StartDate}
+
+End_Date__c = {!EndDate}
+
+Reason__c = {!Reason}
+
+Status__c = "Pending"
+```
+
+---
+
+## Assignment
+
+```
+ResultMessage =
+Leave Request Created Successfully
+
+CreatedLeaveId =
+Created Record Id
+```
+
+Save
+
+Activate
+
+---
+
+# 4. Test Flow
+
+Click **Debug**
+
+Input
+
+```
+Employee Name
+
+Venu
+
+Leave Type
+
+Casual
+
+Start Date
+
+Tomorrow
+
+End Date
+
+Tomorrow
+
+Reason
+
+Family Function
+```
+
+Expected
+
+```
+Flow Completed Successfully
+```
+
+Open Employee Leave
+
+Verify
+
+One record created.
+
+---
+
+# 5. Create Agent Action
+
+Navigate
+
+```
+Setup
+
+Agentforce Assets
+
+Actions
+
+New Action
+```
+
+Reference Type
+
+```
+Flow
+```
+
+Select
+
+```
+Create Employee Leave From Agent
+```
+
+Action Name
+
+```
+Create Employee Leave
+```
+
+Description
+
+```
+Creates a leave request for an employee.
+```
+
+For every input variable
+
+Enable
+
+```
+Required
+```
+
+For output variable
+
+Enable
+
+```
+Show in Conversation
+```
+
+Save
+
+---
+
+# 6. Create Agent
+
+Navigate
+
+```
+Setup
+
+Agentforce
+
+Agents
+
+New Agent
+```
+
+Name
+
+```
+HR Leave Assistant
+```
+
+Description
+
+```
+AI Assistant that helps employees apply leave.
+```
+
+Open Agent Builder
+
+---
+
+# 7. Agent Instructions
+
+Paste
+
+```
+You are an HR Leave Assistant.
+
+Help employees create leave requests.
+
+Collect
+
+Employee Name
+
+Leave Type
+
+Start Date
+
+End Date
+
+Reason
+
+When all values are available
+
+Invoke
+
+Create Employee Leave
+
+Confirm
+
+Leave Request Created Successfully.
+
+Be polite.
+
+Keep answers short.
+```
+
+Save
+
+---
+
+# 8. Add Action
+
+Inside Agent Builder
+
+```
+Actions
+
+↓
+
+Add Action
+
+↓
+
+Create Employee Leave
+```
+
+Save
+
+Publish
+
+---
+
+# 9. Permissions
+
+Give Agent User
+
+Employee Leave Object
+
+```
+Read
+
+Create
+
+Edit
+```
+
+Field Permissions
+
+Flow Access
+
+Agent Action Access
+
+---
+
+# 10. Test Agent
+
+Open Agent
+
+Prompt
+
+```
+Apply casual leave tomorrow.
+
+Employee Name is Venu.
+
+Reason is Family Function.
+```
+
+Expected
+
+Agent creates record.
+
+---
+
+# 11. Demo Script
+
+## Demo Opening
+
+"Today we are going to build a simple Leave Management application.
+
+Normally this requires Java, Database, APIs and UI.
+
+In Salesforce we will build it in minutes."
+
+---
+
+## Demo 1
+
+Show
+
+Employee Leave Object
+
+Explain
+
+```
+Object = Database Table
+```
+
+---
+
+## Demo 2
+
+Show
+
+Fields
+
+Explain
+
+```
+No SQL
+
+No DDL
+
+Everything through clicks.
+```
+
+---
+
+## Demo 3
+
+Show
+
+Flow
+
+Explain
+
+```
+This is business automation.
+
+No Java required.
+```
+
+---
+
+## Demo 4
+
+Show
+
+Agent
+
+Type
+
+```
+Hi
+
+Apply casual leave tomorrow.
+
+Reason Family Function.
+
+Employee Name Venu.
+```
+
+Agent creates record.
+
+---
+
+## Demo 5
+
+Open
+
+Employee Leave
+
+Refresh
+
+Show new record.
+
+Say
+
+```
+The AI did not type into the UI.
+
+It understood my language,
+called a Flow,
+and created a Salesforce record.
+```
+
+---
+
+# 12. Sample Prompts
+
+Prompt 1
+
+```
+Apply casual leave tomorrow.
+
+Employee Name Venu.
+
+Reason Family Function.
+```
+
+Prompt 2
+
+```
+Apply sick leave from next Monday
+to next Wednesday.
+
+Employee Name Rahul.
+
+Reason Fever.
+```
+
+Prompt 3
+
+```
+Create leave for Priya
+for vacation
+from July 10
+to July 12.
+```
+
+---
+
+# Demo Architecture
+
+```
+User
+
+↓
+
+Agentforce
+
+↓
+
+Agent Action
+
+↓
+
+Autolaunched Flow
+
+↓
+
+Employee Leave Object
+
+↓
+
+Salesforce Database
+
+↓
+
+Confirmation
+```
+
+---
+
+# Demo Timeline
+
+| Time    | Activity   |
+| ------- | ---------- |
+| 5 mins  | Object     |
+| 5 mins  | Fields     |
+| 10 mins | Flow       |
+| 5 mins  | Test Flow  |
+| 10 mins | Agent      |
+| 10 mins | Agent Demo |
+| 5 mins  | Questions  |
+
+---
+
+# Troubleshooting
+
+## Flow not visible
+
+* Activate Flow
+* Must be Autolaunched
+
+---
+
+## Agent asks many questions
+
+Improve Prompt Instructions
+
+---
+
+## Record not created
+
+Check
+
+* Object Permission
+* Flow Permission
+* Agent Action Permission
+
+---
+
+## Output missing
+
+Enable
+
+```
+Show Output in Conversation
+```
+
+---
+
+# Final Message
+
+> Today we built an application, automated the business process, and enabled AI to work with it—all without writing Apex or Java. This is the power of Salesforce and Agentforce.
